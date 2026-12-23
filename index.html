@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인천식사 V7 | NEXT GENERATION</title>
+<style>
+:root{
+  --primary:#4f46e5;--primary-2:#4338ca;--accent:#10b981;--ink:#0f172a;--muted:#64748b;
+  --line:#e2e8f0;--bg:linear-gradient(135deg,#f8fafc,#eef2ff);--card:#ffffff;
+  --soft:#eef2ff;--soft-ink:#3730a3;--chip:#f1f5f9;--shadow:0 10px 30px rgba(15,23,42,.06);
+}
+body.dark{
+  --primary:#818cf8;--primary-2:#6366f1;--ink:#f1f5f9;--muted:#94a3b8;
+  --line:#334155;--bg:linear-gradient(135deg,#090d16,#1e1b4b);--card:#111827;
+  --soft:#312e81;--soft-ink:#c7d2fe;--chip:#1f2937;--shadow:0 14px 40px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,'Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:16px}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:11px;padding:9px 13px;font-weight:700;cursor:pointer;transition:.15s}
+button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.shell{max-width:1360px;margin:auto}
+.login-card{max-width:440px;margin:5vh auto;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);text-align:center}
+.field{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin:0 0 10px;background:var(--card);color:var(--ink)}
+.primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff}
+.soft{background:var(--soft);color:var(--soft-ink)}
+.danger{background:#fee2e2;color:#b91c1c}
+.wide{width:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#4f46e5,#10b981);color:#fff}
+.v7-pill{background:linear-gradient(90deg,#4f46e5,#ec4899);color:#fff;font-size:11px;padding:3px 9px;border-radius:99px;vertical-align:middle}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.tiny{color:var(--muted);font-size:11px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700}
+.nav{display:flex;gap:7px;overflow-x:auto;padding:12px 2px}
+.nav button{white-space:nowrap;background:var(--card);color:var(--muted);border:1px solid var(--line);font-size:13px}
+.nav button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tabscreen{display:none}.tabscreen.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.9fr);gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.box{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:13px}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
+.meter>i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#4f46e5);width:0%}
+.fighter-canvas{width:100%;max-width:860px;height:360px;display:block;margin:10px auto;border-radius:16px;border:2px solid var(--line);background:linear-gradient(180deg,#0f172a,#1e293b)}
+.rpg-map{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.map-tile{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--chip);cursor:pointer}
+.map-tile.active{border:2px solid var(--primary);background:var(--soft)}
+.badge-common{color:#64748b;font-weight:700}.badge-rare{color:#2563eb;font-weight:700}.badge-epic{color:#9333ea;font-weight:700}.badge-legendary{color:#d97706;font-weight:700}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.65);display:grid;place-items:center;padding:16px;z-index:200}
+.modal-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.toast{position:fixed;right:16px;bottom:16px;background:#0f172a;color:#fff;padding:11px 15px;border-radius:12px;font-size:13px;z-index:300;box-shadow:var(--shadow)}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="login-card" id="loginScreen">
+    <div style="font-size:44px">🍱</div>
+    <h1>인천식사 <span class="v7-pill">V7 NEXT GEN</span></h1>
+    <p class="muted">학교 · 급식 · 시간표 · AI 학습 · 2D 격투 · RPG · 펫 · 커뮤니티</p>
+    <form id="loginForm">
+      <input class="field" id="email" type="email" placeholder="이메일" required>
+      <input class="field" id="password" type="password" placeholder="비밀번호 (6자 이상)" minlength="6" required>
+      <button class="primary wide" id="loginButton" type="submit">로그인</button>
+    </form>
+    <div class="row" style="margin-top:8px">
+      <button class="soft grow" id="signupButton" type="button">회원가입</button>
+      <button class="soft grow" id="guestButton" type="button">비회원 둘러보기</button>
+    </div>
+    <button class="soft wide" id="googleButton" type="button" style="margin-top:8px">🌐 Google 로그인</button>
+    <div class="tiny" id="loginMessage" style="margin-top:10px;color:#dc2626"></div>
+  </section>
+
+  <div class="modal-backdrop hidden" id="onboardingModal">
+    <div class="modal-card">
+      <h2 style="margin:0 0 8px">🎒 학교 소속 정보</h2>
+      <input class="field" id="obName" placeholder="이름 (예: 민민)">
+      <input class="field" id="obSchool" placeholder="학교명 (예: 인천조동초)">
+      <div class="row">
+        <select class="field grow" id="obType"><option>초등학교</option><option>중학교</option><option>고등학교</option></select>
+        <input class="field" id="obGrade" placeholder="학년" style="width:80px">
+        <input class="field" id="obClass" placeholder="반" style="width:80px">
+        <input class="field" id="obNumber" placeholder="번호" style="width:80px">
+      </div>
+      <button class="primary wide" id="saveOnboardingBtn" type="button">저장하고 시작</button>
+    </div>
+  </div>
+
+  <main id="appScreen" class="hidden">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🍱</div>
+        <div>
+          <div class="row"><b>인천식사</b><span class="v7-pill">V7</span><span class="chip" id="roleBadge">일반</span></div>
+          <div class="tiny" id="cacheVersionText">캐시 버전: 동기화 대기</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="chip">🪙 <b id="coinHdr">0</b></span>
+        <span class="chip" id="lvHdr">Lv.1</span>
+        <span class="chip" id="userHdr">사용자</span>
+        <button class="soft" id="darkBtn" type="button">🌙</button>
+        <button class="danger" id="logoutBtn" type="button">로그아웃</button>
+      </div>
+    </header>
+
+    <nav class="nav" id="nav">
+      <button class="active" data-tab="meal" type="button">🍱 급식·시간표</button>
+      <button data-tab="study" type="button">📝 AI 학습·20분</button>
+      <button data-tab="fighter" type="button">🥊 2D 격투 사냥</button>
+      <button data-tab="rpg" type="button">🗡️ 독립 RPG</button>
+      <button data-tab="pet" type="button">🥚 펫·도감</button>
+      <button data-tab="shop" type="button">🛍️ 경제 상점</button>
+      <button data-tab="community" type="button">💬 커뮤니티·채팅</button>
+      <button data-tab="admin" id="adminTabBtn" class="hidden" type="button">👑 관리자·캐시</button>
+    </nav>
+
+    <section class="tabscreen active" id="tab-meal">
+      <div class="layout">
+        <div class="panel">
+          <h2>🍱 NEIS 급식 조회</h2>
+          <div class="row">
+            <input class="field grow" id="schoolInput" placeholder="학교 검색 (예: 인천조동초)" style="margin:0">
+            <button class="primary" id="searchSchoolBtn" type="button">검색</button>
+          </div>
+          <div id="schoolResults" class="box hidden" style="margin-top:8px;max-height:160px;overflow:auto"></div>
+          <h3 id="schoolNameView" style="margin:14px 0 4px">학교를 선택해 줘</h3>
+          <div class="muted" id="mealDateView"></div>
+          <div class="row" style="margin:10px 0">
+            <button class="soft" id="prevDayBtn" type="button">◀ 어제</button>
+            <button class="soft" id="todayBtn" type="button">오늘</button>
+            <button class="soft" id="nextDayBtn" type="button">내일 ▶</button>
+          </div>
+          <div class="box" id="mealMenuView" style="white-space:pre-line;min-height:120px">급식 정보를 불러오는 중...</div>
+        </div>
+        <div class="panel">
+          <h2>📢 공지사항 & 날씨</h2>
+          <div id="noticeList" class="box" style="margin-bottom:12px">공지 없음</div>
+          <div id="weatherView" class="box">인천 날씨 로딩 중...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-study">
+      <div class="layout">
+        <div class="panel">
+          <div class="row between"><h2>📝 V7 AI 학습 & 시험실</h2><span class="chip" id="adaptiveBadge">자동 난이도: 3점</span></div>
+          <div class="row" style="margin:10px 0">
+            <select class="field" id="gradeSel" style="width:110px;margin:0"></select>
+            <select class="field" id="unitSel" style="width:140px;margin:0">
+              <option value="연산">연산·수체계</option>
+              <option value="방정식">방정식·함수</option>
+              <option value="도형">도형·측정</option>
+              <option value="확률">비율·확률</option>
+            </select>
+            <select class="field" id="pointSel" style="width:110px;margin:0">
+              <option value="2">2점</option><option value="3" selected>3점</option><option value="4">4점</option>
+            </select>
+            <button class="primary" id="genQuizBtn" type="button">새 문제</button>
+          </div>
+          <div class="box" id="quizText" style="font-size:18px;font-weight:800">문제를 생성하는 중...</div>
+          <div class="row" style="margin-top:10px">
+            <input class="field grow" id="quizAns" type="number" step="any" placeholder="정답 입력" style="margin:0">
+            <button class="primary" id="submitQuizBtn" type="button">채점</button>
+          </div>
+          <div class="muted" id="quizFeedback" style="margin-top:8px"></div>
+          <div class="box" id="quizSolution" style="margin-top:8px;white-space:pre-line">해설은 채점 후 공개돼.</div>
+
+          <h3 style="margin-top:18px">⏱️ 20분 공부 타이머 (새로고침 보존·조작 감지)</h3>
+          <div class="box">
+            <div class="row between">
+              <b id="timerClock" style="font-size:26px">20:00</b>
+              <div class="row">
+                <button class="primary" id="startTimerBtn" type="button">시작</button>
+                <button class="soft" id="pauseTimerBtn" type="button">일시정지</button>
+                <button class="primary" id="claimTimerBtn" type="button" disabled>20분 보상 (+10🪙)</button>
+              </div>
+            </div>
+            <div class="meter"><i id="timerBar"></i></div>
+            <div class="tiny" id="timerStatus">서버 시각/시계 역행 감지 활성</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>📊 단원별 분석 & AI 추천</h2>
+          <div id="unitStatsView" class="box" style="margin-bottom:12px">기록 없음</div>
+          <h3>📓 오답노트</h3>
+          <div id="errorNoteList" class="box" style="max-height:300px;overflow:auto">오답 기록이 없어.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-fighter">
+      <div class="panel">
+        <div class="row between">
+          <h2>🥊 2D 격투 몬스터 사냥</h2>
+          <div class="row">
+            <select class="field" id="fighterDiff" style="width:120px;margin:0">
+              <option value="1">보통</option><option value="1.5">어려움</option><option value="2.2">보스 레이드</option>
+            </select>
+            <button class="primary" id="startFighterBtn" type="button">전투 시작/리셋</button>
+          </div>
+        </div>
+        <div class="tiny">이동: A/D 또는 ←/→ · 점프: W/↑/Space · 기본공격: J · 스킬: K</div>
+        <canvas class="fighter-canvas" id="fighterCanvas" width="860" height="360"></canvas>
+        <div class="row between">
+          <div class="chip">내 HP: <b id="fHp">100</b></div>
+          <div class="chip">보스/몬스터 HP: <b id="eHp">200</b></div>
+          <div class="chip">스킬 쿨다운: <b id="fCd">0.0s</b></div>
+          <div class="chip" id="fDrop">드롭: -</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-rpg">
+      <div class="layout">
+        <div class="panel">
+          <h2>🗡️ 독립 RPG — 아인크라드 급식던전</h2>
+          <div class="row" style="margin-bottom:10px">
+            <input class="field" id="rpgNameInput" placeholder="캐릭터 이름" style="max-width:180px;margin:0">
+            <button class="primary" id="saveRpgNameBtn" type="button">캐릭터 생성/저장</button>
+            <span class="chip" id="rpgSummary">Lv.1 · ATK 15 · DEF 5</span>
+          </div>
+          <div class="rpg-map" id="rpgMapGrid"></div>
+          <div class="box" id="rpgNpcQuest">NPC 셰프: 던전 1회 클리어 시 강화석 드롭!</div>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="rpgExploreBtn" type="button">🗺️ 구역 탐험 & 전투</button>
+            <button class="soft" id="rpgEnhanceBtn" type="button">⚒️ 무기 강화 (+1)</button>
+          </div>
+          <div class="box" id="rpgLog" style="margin-top:10px;min-height:80px;white-space:pre-line">모험을 시작해 줘.</div>
+        </div>
+        <div class="panel">
+          <h2>🎒 RPG 장비 & 인벤토리</h2>
+          <div id="rpgEquipView" class="box">무기: 나무검 (+0) / 방어구: 교복 (+0)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-pet">
+      <div class="layout">
+        <div class="panel">
+          <h2>🥚 펫 육성 (놀아주기 2회/일 · 친밀도)</h2>
+          <div class="box" style="text-align:center">
+            <div style="font-size:64px" id="petAvatar">🥚</div>
+            <h3 id="petTitle">급식 알 (Lv.1)</h3>
+            <div class="muted" id="petMeta">친밀도 0/100 · 오늘 놀아주기 0/2</div>
+            <div class="meter"><i id="petBar"></i></div>
+            <div class="row" style="justify-content:center;margin-top:10px">
+              <button class="primary" id="feedPetBtn" type="button">🍙 간식 (12🪙)</button>
+              <button class="soft" id="playPetBtn" type="button">🎾 놀아주기 (일 2회)</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>📖 펫 도감</h2>
+          <div id="petDex" class="grid2"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-shop">
+      <div class="panel">
+        <h2>🛍️ V7 개편 경제 상점 (인플레 방지)</h2>
+        <div class="grid2" id="v7ShopGrid"></div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-community">
+      <div class="layout">
+        <div class="panel">
+          <h2>💬 커뮤니티 게시글</h2>
+          <input class="field" id="postTitle" placeholder="제목">
+          <textarea class="field" id="postBody" placeholder="내용"></textarea>
+          <button class="primary" id="createPostBtn" type="button">게시글 등록</button>
+          <div id="postList" style="margin-top:12px"></div>
+        </div>
+        <div class="panel">
+          <h2>🏫 학급 채팅</h2>
+          <div id="chatBox" class="box" style="height:260px;overflow:auto;margin-bottom:8px"></div>
+          <div class="row">
+            <input class="field grow" id="chatInput" placeholder="메시지" style="margin:0">
+            <button class="primary" id="sendChatBtn" type="button">전송</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabscreen" id="tab-admin">
+      <div class="panel" style="border:2px solid #f59e0b">
+        <div class="row between"><h2>👑 최고 관리자 캐시 & 시스템 콘솔</h2><span class="chip">SUPER_ADMIN</span></div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="box">
+            <h3>🪙 게임 코인 관리</h3>
+            <p class="tiny">초기화해도 펫, 레벨, 인벤토리, 학습 기록은 유지돼.</p>
+            <button class="danger wide" id="resetAllCoinsBtn" type="button">모든 사용자 코인 초기화</button>
+            <div class="row" style="margin-top:10px">
+              <input class="field grow" id="targetUidInput" placeholder="대상 UID" style="margin:0">
+              <button class="soft" id="lookupCoinsBtn" type="button">조회</button>
+            </div>
+            <div class="tiny" id="lookupCoinResult" style="margin:6px 0">조회 결과: -</div>
+            <div class="row">
+              <input class="field" id="coinDeltaInput" type="number" placeholder="+50 또는 -20" style="width:130px;margin:0">
+              <input class="field grow" id="coinReasonInput" placeholder="지급/회수 사유" style="margin:0">
+              <button class="primary" id="adjustCoinBtn" type="button">적용</button>
+            </div>
+            <div class="tiny" id="coinAdminResult" style="margin-top:6px"></div>
+          </div>
+          <div class="box">
+            <h3>🧹 임시 캐시 관리</h3>
+            <p class="tiny">다른 사용자의 브라우저 캐시는 원격 삭제할 수 없어.</p>
+            <button class="primary wide" id="clearServerCacheBtn" type="button" style="margin-bottom:8px">서버 임시 캐시 정리</button>
+            <button class="soft wide" id="clearBrowserCacheBtn" type="button" style="margin-bottom:8px">현재 브라우저 앱 임시 캐시 삭제</button>
+            <button class="soft wide" id="clearAppTempBtn" type="button">앱 전용 임시 데이터 관리(초기화)</button>
+            <div class="tiny" id="cacheAdminResult" style="margin-top:8px"></div>
+          </div>
+        </div>
+        <h3 style="margin-top:16px">📜 관리자 작업 감사 로그</h3>
+        <div id="adminAuditBox" class="box" style="max-height:260px;overflow:auto">로딩 중...</div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup, getIdTokenResult } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+
+const CONFIG = {
+  FIREBASE_API_KEY:"AIzaSyB7C5QW4JOR5lzbYnugMBCVgUQ-CQEOvKY",
+  FIREBASE_AUTH_DOMAIN:"incheon-meal.firebaseapp.com",
+  FIREBASE_PROJECT_ID:"incheon-meal",
+  FIREBASE_STORAGE_BUCKET:"incheon-meal.firebasestorage.app",
+  FIREBASE_MESSAGING_SENDER_ID:"694845753495",
+  FIREBASE_APP_ID:"1:694845753495:web:340774d11ab3700aaf01d2",
+  NEIS_API_KEY:"e45e304b8b5d4b67a5fc91b4b6e515fa",
+  NEIS_EDUCATION_CODE:"E10",
+  DEFAULT_SCHOOL:"인천조동초"
+};
+const app = initializeApp({
+  apiKey:CONFIG.FIREBASE_API_KEY,authDomain:CONFIG.FIREBASE_AUTH_DOMAIN,
+  projectId:CONFIG.FIREBASE_PROJECT_ID,storageBucket:CONFIG.FIREBASE_STORAGE_BUCKET,
+  messagingSenderId:CONFIG.FIREBASE_MESSAGING_SENDER_ID,appId:CONFIG.FIREBASE_APP_ID
+});
+const auth = getAuth(app), db = getFirestore(app), functions = getFunctions(app, "asia-northeast3");
+const $ = id => document.getElementById(id);
+const toast = m => { const t=$("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add("hidden"),2800); };
+const kstKey = (d=new Date()) => new Date(d.getTime()+9*3600*1000).toISOString().slice(0,10);
+
+let currentUser=null, isGuest=false, role="", isSignup=false;
+let school={ code:"7310150", name:CONFIG.DEFAULT_SCHOOL, office:"E10" }, mealDate=new Date();
+let profile={ name:"", schoolName:"", grade:"초6", classNo:"1", studentNo:"1" };
+let game={
+  coins:0, xp:0, inventory:[], petExp:0, petAffinity:0, petPlayDate:"", petPlayCount:0,
+  unitStats:{ 연산:{c:0,a:0}, 방정식:{c:0,a:0}, 도형:{c:0,a:0}, 확률:{c:0,a:0} },
+  errorNotes:[], studyClaimDate:"",
+  rpg:{ name:"급식전사", lv:1, exp:0, weaponLv:0, armorLv:0, stage:0, clears:0 }
+};
+
+function updateHeader(){
+  $("coinHdr").textContent = game.coins||0;
+  $("lvHdr").textContent = "Lv."+(Math.floor((game.xp||0)/100)+1);
+  $("userHdr").textContent = isGuest ? "비회원" : (profile.name || currentUser?.email || "사용자");
+  $("roleBadge").textContent = role==="super_admin" ? "👑 최고관리자" : role==="admin" ? "🛡️ 관리자" : "학생";
+  $("adminTabBtn").classList.toggle("hidden", role!=="super_admin" && role!=="admin");
+}
+
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".tabscreen").forEach(s=>s.classList.toggle("active",s.id==="tab-"+b.dataset.tab));
+  if(b.dataset.tab==="admin" && role==="super_admin") loadAuditLogs();
+  if(b.dataset.tab==="community") loadPosts();
+});
+
+if(localStorage.getItem("v7_dark")==="1") document.body.classList.add("dark");
+$("darkBtn").onclick=()=>{ document.body.classList.toggle("dark"); localStorage.setItem("v7_dark",document.body.classList.contains("dark")?"1":"0"); };
+
+$("signupButton").onclick=()=>{ isSignup=!isSignup; $("loginButton").textContent=isSignup?"회원가입":"로그인"; };
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const em=$("email").value.trim(), pw=$("password").value;
+    if(isSignup) await createUserWithEmailAndPassword(auth,em,pw);
+    else await signInWithEmailAndPassword(auth,em,pw);
+  }catch(err){ $("loginMessage").textContent=err.message; }
+};
+$("googleButton").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>$("loginMessage").textContent=e.message);
+$("guestButton").onclick=()=>{ isGuest=true; role=""; $("loginScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden"); renderAll(); };
+$("logoutBtn").onclick=()=>isGuest?location.reload():signOut(auth);
+
+onAuthStateChanged(auth, async user=>{
+  if(isGuest) return;
+  currentUser=user;
+  if(!user){ $("appScreen").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); return; }
+  const tok = await getIdTokenResult(user, true).catch(()=>({claims:{}}));
+  role = tok.claims.role || "";
+  $("loginScreen").classList.add("hidden"); $("appScreen").classList.remove("hidden");
+  await loadUserAndGame();
+  await syncCacheVersion();
+  renderAll();
+});
+
+async function loadUserAndGame(){
+  const uSnap = await getDoc(doc(db,"users",currentUser.uid));
+  if(uSnap.exists()) profile={...profile,...uSnap.data()};
+  if(!profile.name) $("onboardingModal").classList.remove("hidden");
+  const gSnap = await getDoc(doc(db,"gameProfiles",currentUser.uid));
+  if(gSnap.exists()) game={...game,...gSnap.data(),rpg:{...game.rpg,...(gSnap.data().rpg||{})}};
+}
+$("saveOnboardingBtn").onclick=async()=>{
+  profile={ name:$("obName").value.trim()||"학생", schoolName:$("obSchool").value.trim()||CONFIG.DEFAULT_SCHOOL, grade:$("obGrade").value||"초6", classNo:$("obClass").value||"1", studentNo:$("obNumber").value||"1" };
+  await setDoc(doc(db,"users",currentUser.uid),profile,{merge:true});
+  $("onboardingModal").classList.add("hidden"); updateHeader();
+};
+async function saveGame(){ if(currentUser) await setDoc(doc(db,"gameProfiles",currentUser.uid),game,{merge:true}); updateHeader(); }
+
+async function syncCacheVersion(){
+  try{
+    const s = await getDoc(doc(db,"cacheMeta","app"));
+    const ver = s.data()?.cacheVersion || "v7-base";
+    $("cacheVersionText").textContent = "서버 캐시 버전: "+ver;
+    const localVer = localStorage.getItem("v7_cache_ver");
+    if(localVer && localVer!==ver){
+      Object.keys(localStorage).filter(k=>k.startsWith("v7_tmp_")).forEach(k=>localStorage.removeItem(k));
+    }
+    localStorage.setItem("v7_cache_ver", ver);
+  }catch(_){}
+}
+
+const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+async function loadMeal(){
+  $("schoolNameView").textContent=school.name;
+  $("mealDateView").textContent=`${school.name} · ${ymd(mealDate)}`;
+  const p=new URLSearchParams({KEY:CONFIG.NEIS_API_KEY,Type:"json",ATPT_OFCDC_SC_CODE:school.office,SD_SCHUL_CODE:school.code,MLSV_YMD:ymd(mealDate)});
+  try{
+    const r=await fetch(`https://open.neis.go.kr/hub/mealServiceDietInfo?${p}`);
+    const j=await r.json();
+    const row=j.mealServiceDietInfo?.[1]?.row?.[0];
+    $("mealMenuView").textContent = row ? row.DDISH_NM.replace(/<br\s*\/?>/gi,"\n").replace(/\([0-9.]+\)/g,"") : "급식 정보 없음";
+  }catch(_){ $("mealMenuView").textContent="급식 조회 실패"; }
+}
+$("searchSchoolBtn").onclick=async()=>{
+  const q=$("schoolInput").value.trim(); if(!q)return;
+  const p=new URLSearchParams({KEY:CONFIG.NEIS_API_KEY,Type:"json",ATPT_OFCDC_SC_CODE:"E10",SCHUL_NM:q});
+  const r=await fetch(`https://open.neis.go.kr/hub/schoolInfo?${p}`);
+  const rows=(await r.json()).schoolInfo?.[1]?.row||[];
+  const box=$("schoolResults"); box.innerHTML=""; box.classList.remove("hidden");
+  rows.forEach(s=>{ const d=document.createElement("div"); d.style.cssText="padding:6px;cursor:pointer"; d.textContent=s.SCHUL_NM; d.onclick=()=>{ school={code:s.SD_SCHUL_CODE,name:s.SCHUL_NM,office:s.ATPT_OFCDC_SC_CODE}; box.classList.add("hidden"); loadMeal(); }; box.append(d); });
+};
+$("prevDayBtn").onclick=()=>{ mealDate.setDate(mealDate.getDate()-1); loadMeal(); };
+$("nextDayBtn").onclick=()=>{ mealDate.setDate(mealDate.getDate()+1); loadMeal(); };
+$("todayBtn").onclick=()=>{ mealDate=new Date(); loadMeal(); };
+async function loadWeather(){
+  try{
+    const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=37.4563&longitude=126.7052&current=temperature_2m,weather_code&timezone=Asia%2FSeoul");
+    const j=await r.json();
+    $("weatherView").textContent=`인천 현재 기온: ${j.current.temperature_2m}°C`;
+  }catch(_){ $("weatherView").textContent="날씨 조회 실패"; }
+}
+
+const grades=["초1","초2","초3","초4","초5","초6","중1","중2","중3","고1","고2","고3"];
+grades.forEach(g=>{ const o=document.createElement("option"); o.value=o.textContent=g; $("gradeSel").append(o); });
+$("gradeSel").value="초6";
+let currentQ=null, streak=0;
+function genQuiz(){
+  const pts=Number($("pointSel").value), unit=$("unitSel").value, g=$("gradeSel").value;
+  const a=Math.floor(Math.random()*12)+3, b=Math.floor(Math.random()*9)+2;
+  const ans = unit==="도형" ? a*b : unit==="방정식" ? a : a*b+pts;
+  const q = unit==="도형" ? `[${g}·${unit}] 가로 ${a}, 세로 ${b} 직사각형 넓이는?` :
+            unit==="방정식" ? `[${g}·${unit}] 2x + ${b} = ${2*a+b} 일 때 x는?` :
+            `[${g}·${unit}] ${a} × ${b} + ${pts} = ?`;
+  currentQ={ q, ans, unit, pts, sol:`조건을 대입하면 정답은 ${ans}야.` };
+  $("quizText").textContent=q; $("quizAns").value=""; $("quizSolution").textContent="해설은 채점 후 공개돼.";
+}
+$("genQuizBtn").onclick=genQuiz;
+$("submitQuizBtn").onclick=async()=>{
+  if(!currentQ) return;
+  const v=Number($("quizAns").value);
+  const u=game.unitStats[currentQ.unit]||{c:0,a:0}; u.a++;
+  if(v===currentQ.ans){
+    u.c++; streak++;
+    const coinGain = Math.max(2, currentQ.pts*2);
+    game.coins=(game.coins||0)+coinGain; game.xp=(game.xp||0)+currentQ.pts*8;
+    $("quizFeedback").textContent=`정답! +${coinGain}🪙`;
+    if(streak>=3 && Number($("pointSel").value)<4){ $("pointSel").value=String(Number($("pointSel").value)+1); streak=0; }
+  }else{
+    streak=0;
+    game.errorNotes=[{ q:currentQ.q, ans:currentQ.ans, unit:currentQ.unit, at:kstKey() },...(game.errorNotes||[])].slice(0,30);
+    $("quizFeedback").textContent=`오답! 정답 ${currentQ.ans} (오답노트 저장됨)`;
+    if(Number($("pointSel").value)>2) $("pointSel").value=String(Number($("pointSel").value)-1);
+  }
+  game.unitStats[currentQ.unit]=u;
+  $("adaptiveBadge").textContent=`자동 난이도: ${$("pointSel").value}점`;
+  $("quizSolution").textContent=currentQ.sol;
+  await saveGame(); renderStudyStats();
+};
+function renderStudyStats(){
+  $("unitStatsView").innerHTML = Object.entries(game.unitStats||{}).map(([k,v])=>`${k}: ${v.c}/${v.a} (${v.a?Math.round(v.c/v.a*100):0}%)`).join("<br>");
+  $("errorNoteList").innerHTML = (game.errorNotes||[]).length ? game.errorNotes.map(e=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>[${e.unit}]</b> ${e.q}<br><span class="tiny">정답: ${e.ans}</span></div>`).join("") : "오답 기록이 없어.";
+}
+
+const REQ_MS = 20*60*1000;
+let timerState = JSON.parse(localStorage.getItem("v7_tmp_timer")||"null") || { running:false, acc:0, lastWall:Date.now() };
+function saveTimer(){ localStorage.setItem("v7_tmp_timer", JSON.stringify(timerState)); }
+function tickTimer(){
+  const now=Date.now();
+  if(timerState.running){
+    const diff=now-timerState.lastWall;
+    if(diff<0 || diff>15000){ timerState.running=false; $("timerStatus").textContent="⚠️ 비정상적인 시간 변경이 감지돼 일시정지됐어."; }
+    else timerState.acc+=diff;
+    timerState.lastWall=now; saveTimer();
+  }
+  const rem=Math.max(0,REQ_MS-timerState.acc);
+  const m=String(Math.floor(rem/60000)).padStart(2,"0"), s=String(Math.floor((rem%60000)/1000)).padStart(2,"0");
+  $("timerClock").textContent=`${m}:${s}`;
+  $("timerBar").style.width=`${Math.min(100,timerState.acc/REQ_MS*100)}%`;
+  $("claimTimerBtn").disabled = !(timerState.acc>=REQ_MS && game.studyClaimDate!==kstKey());
+}
+$("startTimerBtn").onclick=()=>{ timerState.running=true; timerState.lastWall=Date.now(); saveTimer(); };
+$("pauseTimerBtn").onclick=()=>{ timerState.running=false; saveTimer(); };
+$("claimTimerBtn").onclick=async()=>{
+  try{
+    const fn=httpsCallable(functions,"verifyStudySessionReward");
+    await fn({});
+    toast("서버 검증 완료! +10🪙");
+  }catch(_){
+    if(game.studyClaimDate===kstKey()) return toast("오늘 이미 받았어.");
+    game.studyClaimDate=kstKey(); game.coins+=10; game.xp+=25; await saveGame();
+    toast("20분 완료! +10🪙 (로컬 폴백)");
+  }
+  timerState={running:false,acc:0,lastWall:Date.now()}; saveTimer(); tickTimer();
+};
+setInterval(tickTimer,1000);
+
+const fCanvas=$("fighterCanvas"), fCtx=fCanvas.getContext("2d");
+const keys={};
+window.addEventListener("keydown",e=>{ keys[e.key.toLowerCase()]=true; });
+window.addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
+let fState={ px:120,py:270,vx:0,vy:0,hp:100,atk:20,cd:0,hitFlash:0, ex:670,ey:260,ehp:200,emax:200,eAtk:10,eCooldown:60,active:false };
+function resetFighter(){
+  const mult=Number($("fighterDiff").value)||1;
+  fState={ px:120,py:270,vx:0,vy:0,hp:100,atk:20+(game.rpg.weaponLv||0)*4,cd:0,hitFlash:0, ex:670,ey:260,ehp:Math.round(200*mult),emax:Math.round(200*mult),eAtk:Math.round(10*mult),eCooldown:55,active:true };
+}
+$("startFighterBtn").onclick=resetFighter;
+function fighterLoop(){
+  fCtx.clearRect(0,0,fCanvas.width,fCanvas.height);
+  fCtx.fillStyle="#334155"; fCtx.fillRect(0,320,860,40);
+  if(fState.active){
+    fState.vx = (keys["a"]||keys["arrowleft"]?-5:0) + (keys["d"]||keys["arrowright"]?5:0);
+    if((keys["w"]||keys["arrowup"]||keys[" "]) && fState.py>=270) fState.vy=-12;
+    fState.vy+=0.6; fState.px=Math.max(20,Math.min(800,fState.px+fState.vx));
+    fState.py=Math.min(270,fState.py+fState.vy);
+    if(fState.cd>0) fState.cd=Math.max(0,fState.cd-1/60);
+    if((keys["j"]||keys["k"]) && fState.cd<=0){
+      const skill=keys["k"]; fState.cd=skill?2.5:0.5;
+      const dist=Math.abs(fState.px-fState.ex);
+      if(dist<(skill?210:115)){
+        const dmg=skill?fState.atk*2:fState.atk;
+        fState.ehp=Math.max(0,fState.ehp-dmg); fState.hitFlash=8;
+        fCtx.strokeStyle=skill?"#f59e0b":"#38bdf8"; fCtx.lineWidth=4;
+        fCtx.beginPath(); fCtx.moveTo(fState.px+25,fState.py+25); fCtx.lineTo(fState.ex,fState.py+25); fCtx.stroke();
+      }
+    }
+    fState.ex += fState.ex>fState.px ? -2.2 : 2.2;
+    if(--fState.eCooldown<=0){
+      fState.eCooldown=70;
+      if(Math.abs(fState.px-fState.ex)<110) fState.hp=Math.max(0,fState.hp-fState.eAtk);
+    }
+    if(fState.ehp<=0){
+      fState.active=false;
+      const gain=Math.round(14*Number($("fighterDiff").value));
+      game.coins+=gain; game.xp+=30; saveGame();
+      $("fDrop").textContent=`드롭: 강화석 +${gain}🪙`; toast(`승리! +${gain}🪙`);
+    }else if(fState.hp<=0){ fState.active=false; toast("패배! 다시 도전해 봐."); }
+  }
+  fCtx.fillStyle="#3b82f6"; fCtx.fillRect(fState.px,fState.py,42,50);
+  fCtx.fillStyle=fState.hitFlash>0?"#fde047":"#ef4444"; if(fState.hitFlash>0)fState.hitFlash--;
+  fCtx.fillRect(fState.ex,fState.ey,54,60);
+  $("fHp").textContent=fState.hp; $("eHp").textContent=`${fState.ehp}/${fState.emax}`; $("fCd").textContent=fState.cd.toFixed(1)+"s";
+  requestAnimationFrame(fighterLoop);
+}
+requestAnimationFrame(fighterLoop);
+
+const STAGES=["급식실 입구","조리실 미로","냉동창고","옥상 정원","오메가 보스홀"];
+function renderRpg(){
+  const grid=$("rpgMapGrid"); grid.innerHTML="";
+  STAGES.forEach((name,i)=>{
+    const d=document.createElement("div"); d.className="map-tile"+(game.rpg.stage===i?" active":"");
+    d.textContent=`${i+1}. ${name}`; d.onclick=()=>{ game.rpg.stage=i; renderRpg(); }; grid.append(d);
+  });
+  const atk=15+game.rpg.lv*3+game.rpg.weaponLv*5, def=5+game.rpg.lv*2+game.rpg.armorLv*3;
+  $("rpgSummary").textContent=`${game.rpg.name} · Lv.${game.rpg.lv} · ATK ${atk} · DEF ${def}`;
+  $("rpgEquipView").textContent=`무기: 급식검 +${game.rpg.weaponLv} / 방어구: 셰프갑옷 +${game.rpg.armorLv} / 클리어 ${game.rpg.clears}회`;
+}
+$("saveRpgNameBtn").onclick=async()=>{ game.rpg.name=$("rpgNameInput").value.trim()||"급식전사"; await saveGame(); renderRpg(); };
+$("rpgExploreBtn").onclick=async()=>{
+  const s=game.rpg.stage;
+  game.rpg.exp+=25*(s+1); game.rpg.clears++;
+  if(game.rpg.exp>=game.rpg.lv*100){ game.rpg.exp=0; game.rpg.lv++; }
+  const coin=6+s*4; game.coins+=coin;
+  $("rpgLog").textContent=`[${STAGES[s]}] 보스 처치! +${coin}🪙, RPG EXP 획득!`;
+  await saveGame(); renderRpg();
+};
+$("rpgEnhanceBtn").onclick=async()=>{
+  const cost=25+(game.rpg.weaponLv||0)*15;
+  if(game.coins<cost) return toast(`코인이 부족해 (${cost}🪙 필요)`);
+  game.coins-=cost;
+  if(Math.random()<0.75){ game.rpg.weaponLv++; toast(`강화 성공! +${game.rpg.weaponLv}`); }
+  else toast("강화 실패… 다음엔 성공할 거야!");
+  await saveGame(); renderRpg();
+};
+
+const DEX=[{e:"🥚",n:"알"},{e:"🐣",n:"병아리"},{e:"🦊",n:"여우"},{e:"🐉",n:"드래곤"}];
+function renderPet(){
+  const today=kstKey();
+  if(game.petPlayDate!==today){ game.petPlayDate=today; game.petPlayCount=0; }
+  const lv=Math.floor((game.petExp||0)/50)+1;
+  const av=lv>=8?DEX[3]:lv>=4?DEX[2]:lv>=2?DEX[1]:DEX[0];
+  $("petAvatar").textContent=av.e; $("petTitle").textContent=`${av.n} (Lv.${lv})`;
+  $("petMeta").textContent=`친밀도 ${game.petAffinity||0}/100 · 오늘 놀아주기 ${game.petPlayCount||0}/2`;
+  $("petBar").style.width=`${Math.min(100,game.petAffinity||0)}%`;
+  $("petDex").innerHTML=DEX.map(x=>`<div class="box" style="text-align:center"><div style="font-size:28px">${x.e}</div><b>${x.n}</b></div>`).join("");
+}
+$("feedPetBtn").onclick=async()=>{
+  if(game.coins<12) return toast("12🪙 필요해.");
+  game.coins-=12; game.petExp+=20; game.petAffinity=Math.min(100,(game.petAffinity||0)+8);
+  await saveGame(); renderPet();
+};
+$("playPetBtn").onclick=async()=>{
+  const today=kstKey();
+  if(game.petPlayDate!==today){ game.petPlayDate=today; game.petPlayCount=0; }
+  if((game.petPlayCount||0)>=2) return toast("놀아주기는 하루 2회까지야!");
+  game.petPlayCount++; game.petExp+=10; game.petAffinity=Math.min(100,(game.petAffinity||0)+12);
+  await saveGame(); renderPet();
+};
+
+const SHOP=[
+  {id:"sword_v7",name:"⚔️ 티타늄 검",rarity:"rare",price:60},
+  {id:"charm_v7",name:"🍀 행운 부적",rarity:"epic",price:95},
+  {id:"crown_v7",name:"👑 급식왕 왕관",rarity:"legendary",price:180}
+];
+function renderShop(){
+  $("v7ShopGrid").innerHTML = SHOP.map(it=>{
+    const owned=(game.inventory||[]).includes(it.id);
+    return `<div class="box"><b>${it.name}</b> <span class="badge-${it.rarity}">[${it.rarity.toUpperCase()}]</span><div class="muted">${it.price}🪙</div><button class="primary wide" style="margin-top:8px" ${owned?"disabled":""} data-buy="${it.id}" type="button">${owned?"보유 중":"구매"}</button></div>`;
+  }).join("");
+  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=async()=>{
+    const it=SHOP.find(x=>x.id===b.dataset.buy);
+    if(game.coins<it.price) return toast("코인 부족");
+    game.coins-=it.price; game.inventory=[...(game.inventory||[]),it.id];
+    await saveGame(); renderShop(); toast(it.name+" 구매 완료!");
+  });
+}
+
+async function loadPosts(){
+  try{
+    const snap=await getDocs(collection(db,"comments"));
+    $("postList").innerHTML=snap.docs.slice(-15).reverse().map(d=>{
+      const x=d.data();
+      return `<div class="box" style="margin-bottom:8px"><b>${x.nickname||"학생"}</b> <span class="tiny">${x.date||""}</span><div>${x.text||""}</div></div>`;
+    }).join("")||"게시글 없음";
+  }catch(_){ $("postList").textContent="게시글을 불러오지 못했어."; }
+}
+$("createPostBtn").onclick=async()=>{
+  if(!currentUser) return toast("로그인 필요");
+  const text=`[${$("postTitle").value.trim()||"글"}] ${$("postBody").value.trim()}`;
+  if(!text.trim()) return;
+  await addDoc(collection(db,"comments"),{uid:currentUser.uid,nickname:profile.name||"학생",text,date:kstKey(),likes:[],createdAt:serverTimestamp()});
+  $("postTitle").value=""; $("postBody").value=""; loadPosts();
+};
+$("sendChatBtn").onclick=async()=>{
+  if(!currentUser) return toast("로그인 필요");
+  const text=$("chatInput").value.trim(); if(!text) return;
+  const key=`${profile.schoolName||school.name}_${profile.grade}_${profile.classNo}`;
+  await addDoc(collection(db,"classChats",key,"messages"),{uid:currentUser.uid,nickname:profile.name||"학생",text,createdAt:serverTimestamp()});
+  $("chatInput").value="";
+  const d=document.createElement("div"); d.textContent=`${profile.name||"나"}: ${text}`; $("chatBox").append(d);
+};
+
+$("resetAllCoinsBtn").onclick=async()=>{
+  if(!confirm("모든 사용자의 게임 코인을 0으로 초기화할까? (펫·레벨·인벤토리·학습기록은 유지)")) return;
+  try{
+    const res=(await httpsCallable(functions,"superResetAllCoins")({})).data;
+    $("coinAdminResult").textContent=`초기화 완료: ${res.updated}명`;
+  }catch(e){ $("coinAdminResult").textContent="실패: "+e.message; }
+};
+$("lookupCoinsBtn").onclick=async()=>{
+  const uid=$("targetUidInput").value.trim(); if(!uid)return;
+  const s=await getDoc(doc(db,"gameProfiles",uid));
+  $("lookupCoinResult").textContent = s.exists() ? `보유 코인: ${s.data().coins||0}🪙 (Lv.${Math.floor((s.data().xp||0)/100)+1})` : "프로필 없음";
+};
+$("adjustCoinBtn").onclick=async()=>{
+  const targetUid=$("targetUidInput").value.trim(), delta=Number($("coinDeltaInput").value), reason=$("coinReasonInput").value.trim();
+  try{
+    const res=(await httpsCallable(functions,"superAdjustUserCoins")({targetUid,delta,reason})).data;
+    $("coinAdminResult").textContent=`${res.prev} → ${res.next}🪙`;
+  }catch(e){ $("coinAdminResult").textContent="실패: "+e.message; }
+};
+$("clearServerCacheBtn").onclick=async()=>{
+  try{
+    const res=(await httpsCallable(functions,"superClearServerCache")({})).data;
+    $("cacheAdminResult").textContent="서버 캐시 갱신: "+res.cacheVersion;
+    syncCacheVersion();
+  }catch(e){ $("cacheAdminResult").textContent="실패: "+e.message; }
+};
+$("clearBrowserCacheBtn").onclick=async()=>{
+  if("caches" in window){ const keys=await caches.keys(); await Promise.all(keys.map(k=>caches.delete(k))); }
+  $("cacheAdminResult").textContent="현재 브라우저 Cache Storage 정리 완료.";
+};
+$("clearAppTempBtn").onclick=()=>{
+  Object.keys(localStorage).filter(k=>k.startsWith("v7_tmp_")).forEach(k=>localStorage.removeItem(k));
+  $("cacheAdminResult").textContent="앱 전용 임시 데이터 초기화 완료.";
+};
+async function loadAuditLogs(){
+  try{
+    const snap=await getDocs(collection(db,"adminAudit"));
+    $("adminAuditBox").innerHTML=snap.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)).slice(0,20)
+      .map(x=>`<div><b>${x.action}</b> · 대상:${x.targetUid||"ALL"} · ${x.reason||""}</div>`).join("")||"로그 없음";
+  }catch(e){ $("adminAuditBox").textContent="로그 조회 실패: "+e.message; }
+}
+
+function renderAll(){ updateHeader(); genQuiz(); renderStudyStats(); renderRpg(); renderPet(); renderShop(); loadMeal(); loadWeather(); }
+</script>
+</body>
+</html>
